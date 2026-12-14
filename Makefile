@@ -24,8 +24,12 @@ test:
 test-race:
 	$(GO) test -race ./...
 
+# IMAGE: the server of the support matrix (plan 0042 §6): Vault, or OpenBao,
+# its open fork (IMAGE=openbao/openbao:2.7.3), which takes the same API.
+IMAGE ?= hashicorp/vault:2.2
 vault-up:
-	docker run -d --name reasonr-vault -p 18200:8200 -e VAULT_DEV_ROOT_TOKEN_ID=root -e SKIP_SETCAP=true hashicorp/vault:2.2 server -dev
+	docker run -d --name reasonr-vault -p 18200:8200 -e VAULT_DEV_ROOT_TOKEN_ID=root -e BAO_DEV_ROOT_TOKEN_ID=root -e SKIP_SETCAP=true \
+	  $(IMAGE) server -dev -dev-listen-address=0.0.0.0:8200
 	until curl -sf http://localhost:18200/v1/sys/health >/dev/null; do sleep 1; done
 
 vault-down:

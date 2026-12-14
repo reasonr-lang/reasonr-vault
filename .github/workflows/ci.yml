@@ -9,6 +9,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The support matrix (plan 0042 §6): Vault and OpenBao, its open fork.
+    strategy:
+      matrix:
+        image: ["hashicorp/vault:2.2", "openbao/openbao:2.7.3"]
     env:
       REASONR_TEST_VAULT: http://localhost:18200
     steps:
@@ -17,8 +21,8 @@ jobs:
         with:
           go-version: "1.27.4"
           cache-dependency-path: go.sum
-      - name: vault (development mode)
-        run: make vault-up
+      - name: the server (development mode)
+        run: make vault-up IMAGE=${{ matrix.image }}
       - name: gofmt
         run: make fmt-check
       - name: vet
