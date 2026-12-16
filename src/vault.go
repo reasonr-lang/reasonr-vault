@@ -91,7 +91,12 @@ func (k *KMS) call(ctx context.Context, op string, body, out any) error {
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("vault: %s: %w", op, err)
+		if ctx.Err() != nil {
+			return fmt.Errorf("vault: %s: %w", op, err)
+		}
+		// Vault not reached for now (restarting, being updated): the
+		// request a moment later may pass (port.ErrUnavailable).
+		return fmt.Errorf("vault: %s: %w: %w", op, port.ErrUnavailable, err)
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
@@ -104,6 +109,13 @@ func (k *KMS) call(ctx context.Context, op string, body, out any) error {
 	}
 	if err := json.Unmarshal(raw, &r); err != nil && resp.StatusCode/100 == 2 {
 		return fmt.Errorf("vault: %s: the response is not JSON: %w", op, err)
+	}
+	if resp.StatusCode/100 == 5 {
+		// Sealed (503), a standby without its active node during an
+		// election (500), a proxy without an instance (502, 504): Vault
+		// unavailable for now, as its update and restart make it; the
+		// transports answer 503, which the apps repeat (compiler plan 0046).
+		return fmt.Errorf("vault: %s: %w: HTTP %d: %s", op, port.ErrUnavailable, resp.StatusCode, strings.Join(r.Errors, "; "))
 	}
 	if resp.StatusCode/100 != 2 {
 		return fmt.Errorf("vault: %s: HTTP %d: %s", op, resp.StatusCode, strings.Join(r.Errors, "; "))

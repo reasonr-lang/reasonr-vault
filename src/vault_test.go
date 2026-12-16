@@ -5,7 +5,9 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -75,4 +77,27 @@ func TestWrap(t *testing.T) {
 // TestConformance: the KMS suite of the contract (port/porttest).
 func TestConformance(t *testing.T) {
 	porttest.RunKMS(t, func(t *testing.T) port.KMS { return testKMS(t) })
+}
+
+// TestUnavailable: a Vault sealed, without its active node or not
+// reached is unavailable for now (the apps repeat); a refusal is not.
+func TestUnavailable(t *testing.T) {
+	for code, want := range map[int]bool{503: true, 500: true, 502: true, 400: false, 403: false} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(code)
+			_, _ = w.Write([]byte(`{"errors":["Vault is sealed"]}`))
+		}))
+		k := &KMS{Address: srv.URL, Key: "k", Token: "t"}
+		_, err := k.Unwrap(context.Background(), "c", []byte("vault:v1:x"))
+		srv.Close()
+		if err == nil || errors.Is(err, port.ErrUnavailable) != want {
+			t.Errorf("HTTP %d: %v", code, err)
+		}
+	}
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close()
+	k := &KMS{Address: srv.URL, Key: "k", Token: "t"}
+	if _, err := k.Unwrap(context.Background(), "c", []byte("vault:v1:x")); !errors.Is(err, port.ErrUnavailable) {
+		t.Errorf("not reached: %v", err)
+	}
 }
