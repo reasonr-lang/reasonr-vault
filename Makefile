@@ -3,7 +3,7 @@ GO ?= go
 # development mode when REASONR_TEST_VAULT is set: make vault-up, then
 # REASONR_TEST_VAULT=http://localhost:18200 make test (the token is root).
 
-.PHONY: all check fmt-check vet lint test test-race vault-up vault-down
+.PHONY: all check fmt-check vet lint test test-race vault-up vault-down api-diff
 
 all: check
 
@@ -34,3 +34,8 @@ vault-up:
 
 vault-down:
 	docker rm -f reasonr-vault
+
+# The Go API changes since the last release (compiler plan 0056, F3): an
+# incompatible one fails unless a commit says why (Breaks-API: <why>).
+api-diff:
+	ci/api-diff.sh .
