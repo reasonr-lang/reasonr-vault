@@ -1,11 +1,11 @@
 # ReasonR Vault KMS
 
-The personal data master key of the [ReasonR engine](https://github.com/tycheg/reasonr-engine) on HashiCorp Vault Transit (RFC §20): a Transit key that never leaves Vault wraps the tenant keys. Only `net/http`, no SDK. The adapter requires the contract of plugins alone (`reasonr-engine/port`).
+The personal data master key of the [ReasonR engine](https://github.com/reasonr-lang/reasonr-engine) on HashiCorp Vault Transit (RFC §20): a Transit key that never leaves Vault wraps the tenant keys. Only `net/http`, no SDK. The adapter requires the contract of plugins alone (`reasonr-engine/port`).
 
 The standard `reasonrd` distribution includes it. A server of your own imports the package:
 
 ```go
-import _ "github.com/tycheg/reasonr-vault/src" // crypto.kms: { type: vault }
+import _ "github.com/reasonr-lang/reasonr-vault/src" // crypto.kms: { type: vault }
 ```
 
 ```yaml

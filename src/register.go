@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/tycheg/reasonr-engine/port"
-	"github.com/tycheg/reasonr-engine/port/registry"
+	"github.com/reasonr-lang/reasonr-engine/port"
+	"github.com/reasonr-lang/reasonr-engine/port/registry"
 )
 
 // The KMS registers as crypto.kms: { type: vault }; a binary gets it by
