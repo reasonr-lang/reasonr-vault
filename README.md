@@ -1,5 +1,7 @@
 # ReasonR Vault KMS
 
+[![CI](https://github.com/reasonr-lang/reasonr-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/reasonr-lang/reasonr-vault/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-vault%2Fcoverage.json)](https://reasonr.dev/status/) [![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-vault%2Ftests.json)](https://reasonr.dev/status/) [![release](https://img.shields.io/github/v/tag/reasonr-lang/reasonr-vault?filter=v*&label=release)](https://github.com/reasonr-lang/reasonr-vault/tags) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Go reference](https://pkg.go.dev/badge/github.com/reasonr-lang/reasonr-vault.svg)](https://pkg.go.dev/github.com/reasonr-lang/reasonr-vault)
+
 The personal data master key of the [ReasonR engine](https://github.com/reasonr-lang/reasonr-engine) on HashiCorp Vault Transit (RFC §20): a Transit key that never leaves Vault wraps the tenant keys. Only `net/http`, no SDK. The adapter requires the contract of plugins alone (`reasonr-engine/port`).
 
 The standard `reasonrd` distribution includes it. A server of your own imports the package:
