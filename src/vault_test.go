@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tycheg/reasonr-engine/port"
-	"github.com/tycheg/reasonr-engine/port/porttest"
+	"github.com/reasonr-lang/reasonr-engine/port"
+	"github.com/reasonr-lang/reasonr-engine/port/porttest"
 )
 
 // Tests on a live Vault: the address is REASONR_TEST_VAULT (make vault-up),
